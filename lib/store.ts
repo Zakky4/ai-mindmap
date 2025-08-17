@@ -1,0 +1,190 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { immer } from 'zustand/middleware/immer';
+import { MindMapNode, ThemeColor } from './types';
+import { nanoid } from 'nanoid';
+
+interface MindMapState {
+  nodes: Record<string, MindMapNode>;
+  activeNodeId: string | null;
+}
+
+interface MindMapActions {
+  init: () => void;
+  addNode: (parentId: string) => void;
+  updateNodeContent: (nodeId: string, content: string) => void;
+  updateNodeColor: (nodeId: string, color: ThemeColor) => void;
+  deleteNode: (nodeId: string) => void;
+  setActiveNodeId: (nodeId: string | null) => void;
+  calculateLayout: () => void;
+}
+
+const initialState: MindMapState = {
+  nodes: {},
+  activeNodeId: null,
+};
+
+// 安全なlocalStorageアクセス
+const getStorage = () => {
+  if (typeof window !== 'undefined') {
+    return localStorage;
+  }
+  return {
+    getItem: () => null,
+    setItem: () => {},
+    removeItem: () => {},
+    clear: () => {},
+    length: 0,
+    key: () => null,
+  };
+};
+
+export const useMindMapStore = create<MindMapState & MindMapActions>()(
+  persist(
+    immer((set, get) => ({
+      ...initialState,
+
+      init: () => {
+        // クライアントサイドでのみ実行
+        if (typeof window === 'undefined') return;
+        
+        if (Object.keys(get().nodes).length === 0) {
+          const rootId = nanoid();
+          const rootNode: MindMapNode = {
+            id: rootId,
+            parentId: null,
+            content: 'Central Idea',
+            color: 'ocean',
+            children: [],
+            x: 0,
+            y: 0,
+          };
+          set((state) => {
+            state.nodes[rootId] = rootNode;
+            state.activeNodeId = rootId;
+          });
+        }
+        get().calculateLayout();
+      },
+
+      addNode: (parentId) => {
+        const parentNode = get().nodes[parentId];
+        if (!parentNode) return;
+
+        const newNodeId = nanoid();
+        const newNode: MindMapNode = {
+          id: newNodeId,
+          parentId,
+          content: 'New Idea',
+          color: parentNode.color,
+          children: [],
+          x: 0, // Position will be calculated by layout
+          y: 0,
+        };
+
+        set((state) => {
+          state.nodes[newNodeId] = newNode;
+          state.nodes[parentId].children.push(newNodeId);
+          state.activeNodeId = newNodeId;
+        });
+        get().calculateLayout();
+      },
+
+      updateNodeContent: (nodeId, content) => {
+        set((state) => {
+          if (state.nodes[nodeId]) {
+            state.nodes[nodeId].content = content;
+          }
+        });
+      },
+
+      updateNodeColor: (nodeId, color) => {
+        set((state) => {
+          if (state.nodes[nodeId]) {
+            state.nodes[nodeId].color = color;
+          }
+        });
+      },
+
+      deleteNode: (nodeId) => {
+        const nodeToDelete = get().nodes[nodeId];
+        if (!nodeToDelete) return;
+
+        const nodesToDelete = new Set<string>([nodeId]);
+        const queue = [...nodeToDelete.children];
+
+        while (queue.length > 0) {
+          const currentId = queue.shift()!;
+          nodesToDelete.add(currentId);
+          const currentNode = get().nodes[currentId];
+          if (currentNode) {
+            queue.push(...currentNode.children);
+          }
+        }
+
+        set((state) => {
+          // Remove from parent's children array
+          if (nodeToDelete.parentId && state.nodes[nodeToDelete.parentId]) {
+            state.nodes[nodeToDelete.parentId].children = state.nodes[
+              nodeToDelete.parentId
+            ].children.filter((childId) => childId !== nodeId);
+          }
+
+          // Delete all nodes
+          nodesToDelete.forEach((id) => {
+            delete state.nodes[id];
+          });
+
+          if (state.activeNodeId === nodeId) {
+            state.activeNodeId = nodeToDelete.parentId;
+          }
+        });
+        get().calculateLayout();
+      },
+
+      setActiveNodeId: (nodeId) => {
+        set((state) => {
+          state.activeNodeId = nodeId;
+        });
+      },
+
+      calculateLayout: () => {
+        set((state) => {
+          const rootNode = Object.values(state.nodes).find(n => n.parentId === null);
+          if (!rootNode) return;
+
+          const placeChildren = (node: MindMapNode, x: number, y: number) => {
+            state.nodes[node.id].x = x;
+            state.nodes[node.id].y = y;
+
+            const children = node.children.map(id => state.nodes[id]);
+            const angleStep = (2 * Math.PI) / children.length;
+            const radius = 250; // Distance from parent
+
+            children.forEach((child, index) => {
+              const angle = index * angleStep;
+              const childX = x + radius * Math.cos(angle);
+              const childY = y + radius * Math.sin(angle);
+              placeChildren(child, childX, childY);
+            });
+          };
+
+          placeChildren(rootNode, 0, 0);
+        });
+      },
+    })),
+    {
+      name: 'mind-map-storage',
+      storage: createJSONStorage(() => getStorage()),
+      // ハイドレーション完了後にストアを初期化
+      onRehydrateStorage: () => (state) => {
+        if (state && typeof window !== 'undefined') {
+          // クライアントサイドでのみ初期化を実行
+          setTimeout(() => {
+            state.init();
+          }, 0);
+        }
+      },
+    }
+  )
+);
