@@ -10,10 +10,10 @@ const ConnectingLines = () => {
       const parent = nodes[node.parentId];
       lines.push({
         id: `${parent.id}-${node.id}`,
-        x1: parent.x,
-        y1: parent.y,
-        x2: node.x,
-        y2: node.y,
+        x1: parent.x + 125,
+        y1: parent.y + 36,
+        x2: node.x + 125,
+        y2: node.y + 36,
       });
     }
   }
@@ -35,7 +35,7 @@ const ConnectingLines = () => {
           <stop offset="100%" stopColor="#A78BFA" />
         </linearGradient>
       </defs>
-      <g transform="translate(50%, 50%)">
+      <g>
         {lines.map((line) => (
           <line
             key={line.id}

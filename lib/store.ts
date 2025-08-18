@@ -157,8 +157,8 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
             state.nodes[node.id].x = x;
             state.nodes[node.id].y = y;
 
-            const children = node.children.map(id => state.nodes[id]);
-            const angleStep = (2 * Math.PI) / children.length;
+            const children = node.children.map(id => state.nodes[id]).filter(Boolean) as MindMapNode[];
+            const angleStep = children.length > 0 ? (2 * Math.PI) / children.length : 0;
             const radius = 250; // Distance from parent
 
             children.forEach((child, index) => {

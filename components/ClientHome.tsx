@@ -154,10 +154,15 @@ const MindMapCanvas = () => {
         className="absolute top-1/2 left-1/2 transition-transform duration-300 ease-out"
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}
       >
-        <ConnectingLines />
         {nodesArray.map((node) => (
           <MindMapNode key={node.id} node={node} isActive={node.id === activeNodeId} />
         ))}
+      </div>
+      <div
+        className="absolute top-0 left-0 w-full h-full transition-transform duration-300 ease-out"
+        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`, pointerEvents: 'none' }}
+      >
+        <ConnectingLines />
       </div>
       
       {/* ズームインジケーター */}
@@ -270,7 +275,7 @@ const ClientHome = () => {
       )}
 
       <Header />
-      <main className="pt-32 px-6 relative z-10">
+      <main className="pt-24 px-6 relative z-10">
         {isMounted ? <MindMapCanvas /> : <WelcomeScreen />}
       </main>
     </>
