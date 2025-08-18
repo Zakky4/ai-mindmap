@@ -152,23 +152,30 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
         set((state) => {
           const rootNode = Object.values(state.nodes).find(n => n.parentId === null);
           if (!rootNode) return;
-
-          const placeChildren = (node: MindMapNode, x: number, y: number) => {
+      
+          const placeChildren = (node: MindMapNode, x: number, y: number, level = 0) => {
             state.nodes[node.id].x = x;
             state.nodes[node.id].y = y;
-
+      
             const children = node.children.map(id => state.nodes[id]).filter(Boolean) as MindMapNode[];
-            const angleStep = children.length > 0 ? (2 * Math.PI) / children.length : 0;
-            const radius = 250; // Distance from parent
-
+            if (children.length === 0) return;
+      
+            // 子ノードの数に基づいて半径を動的に調整
+            const baseRadius = 300;
+            const radiusStep = 50;
+            const radius = baseRadius + (children.length - 1) * radiusStep + level * 50;
+      
+            const angleStep = (2 * Math.PI) / children.length;
+      
             children.forEach((child, index) => {
+              // 親ノードからの角度を計算
               const angle = index * angleStep;
               const childX = x + radius * Math.cos(angle);
               const childY = y + radius * Math.sin(angle);
-              placeChildren(child, childX, childY);
+              placeChildren(child, childX, childY, level + 1);
             });
           };
-
+      
           placeChildren(rootNode, 0, 0);
         });
       },

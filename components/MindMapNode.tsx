@@ -51,7 +51,7 @@ const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
   };
 
   const containerClasses = `
-    relative w-full max-w-sm p-6 rounded-3xl shadow-xl
+    relative w-full max-w-sm p-6 rounded-3xl shadow-xl flex items-center justify-center
     ${theme?.class}
     ${isActive ? 'shadow-2xl scale-[1.02] ring-2 ring-offset-2' : 'shadow-xl hover:shadow-2xl'}
     cursor-pointer hover:scale-[1.01]
@@ -67,6 +67,8 @@ const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
     left: `${node.x}px`,
     top: `${node.y}px`,
     width: '250px',
+    minHeight: '90px',
+    zIndex: 2, // 線の上にノードを描画
   };
 
   return (
