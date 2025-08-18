@@ -150,33 +150,47 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
 
       calculateLayout: () => {
         set((state) => {
-          const rootNode = Object.values(state.nodes).find(n => n.parentId === null);
+          const rootNode = Object.values(state.nodes).find((n) => n.parentId === null);
           if (!rootNode) return;
-      
-          const placeChildren = (node: MindMapNode, x: number, y: number, level = 0) => {
-            state.nodes[node.id].x = x;
-            state.nodes[node.id].y = y;
-      
-            const children = node.children.map(id => state.nodes[id]).filter(Boolean) as MindMapNode[];
-            if (children.length === 0) return;
-      
-            // 子ノードの数に基づいて半径を動的に調整
-            const baseRadius = 300;
-            const radiusStep = 50;
-            const radius = baseRadius + (children.length - 1) * radiusStep + level * 50;
-      
-            const angleStep = (2 * Math.PI) / children.length;
-      
-            children.forEach((child, index) => {
-              // 親ノードからの角度を計算
-              const angle = index * angleStep;
-              const childX = x + radius * Math.cos(angle);
-              const childY = y + radius * Math.sin(angle);
-              placeChildren(child, childX, childY, level + 1);
-            });
+
+          const HORIZONTAL_SPACING = 350;
+          const VERTICAL_SPACING = 110; // Vertical space between siblings
+
+          const getSubtreeHeight = (nodeId: string): number => {
+            const node = state.nodes[nodeId];
+            if (!node) return 0;
+            if (node.children.length === 0) return VERTICAL_SPACING;
+
+            let totalHeight = 0;
+            for (const childId of node.children) {
+              totalHeight += getSubtreeHeight(childId);
+            }
+            return totalHeight;
           };
-      
-          placeChildren(rootNode, 0, 0);
+
+          const placeNodes = (nodeId: string, x: number, y: number) => {
+            state.nodes[nodeId].x = x;
+            state.nodes[nodeId].y = y;
+
+            const childrenIds = state.nodes[nodeId].children;
+            if (childrenIds.length === 0) return;
+
+            const totalChildrenHeight = getSubtreeHeight(nodeId);
+
+            let startY = y - totalChildrenHeight / 2;
+
+            for (const childId of childrenIds) {
+              const childSubtreeHeight = getSubtreeHeight(childId);
+              const childY = startY + childSubtreeHeight / 2;
+              const childX = x + HORIZONTAL_SPACING;
+
+              placeNodes(childId, childX, childY);
+
+              startY += childSubtreeHeight;
+            }
+          };
+
+          placeNodes(rootNode.id, 0, 0);
         });
       },
     })),
