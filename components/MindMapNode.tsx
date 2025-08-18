@@ -68,6 +68,7 @@ const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
     top: `${node.y}px`,
     width: '250px',
     minHeight: '90px',
+    transform: 'translate(-50%, -50%)',
     zIndex: 2, // 線の上にノードを描画
   };
 
