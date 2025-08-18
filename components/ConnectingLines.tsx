@@ -8,13 +8,10 @@ const ConnectingLines = () => {
   for (const node of Object.values(nodes)) {
     if (node.parentId && nodes[node.parentId]) {
       const parent = nodes[node.parentId];
-      const nodeWidth = 250; // from MindMapNode.tsx
-      const nodeHeight = 90; // Approximate height, adjusted
-
-      const x1 = parent.x + nodeWidth / 2;
-      const y1 = parent.y + nodeHeight / 2;
-      const x2 = node.x + nodeWidth / 2;
-      const y2 = node.y + nodeHeight / 2;
+      const x1 = parent.x;
+      const y1 = parent.y;
+      const x2 = node.x;
+      const y2 = node.y;
 
       const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
       const angle = Math.atan2(y2 - y1, x2 - x1) * (180 / Math.PI);
