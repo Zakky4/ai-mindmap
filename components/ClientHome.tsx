@@ -151,8 +151,14 @@ const MindMapCanvas = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5 rounded-3xl" />
       
       <div 
-        className="absolute top-1/2 left-1/2 transition-transform duration-300 ease-out"
-        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}
+        className="absolute top-1/2 left-1/2"
+        style={{ 
+          width: '10000px',
+          height: '10000px',
+          marginLeft: '-5000px',
+          marginTop: '-5000px',
+          transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` 
+        }}
       >
         <ConnectingLines />
         {nodesArray.map((node) => (
