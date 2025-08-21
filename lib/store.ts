@@ -153,8 +153,11 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
           const rootNode = Object.values(state.nodes).find((n) => n.parentId === null);
           if (!rootNode) return;
 
+          console.log('calculateLayout - Root node:', rootNode);
+          console.log('calculateLayout - Total nodes:', Object.keys(state.nodes).length);
+
           const HORIZONTAL_SPACING = 350;
-          const VERTICAL_SPACING = 110; // Vertical space between siblings
+          const VERTICAL_SPACING = 150; // 兄弟ノード間の垂直間隔を増加
 
           const getSubtreeHeight = (nodeId: string): number => {
             const node = state.nodes[nodeId];
@@ -171,6 +174,8 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
           const placeNodes = (nodeId: string, x: number, y: number) => {
             state.nodes[nodeId].x = x;
             state.nodes[nodeId].y = y;
+
+            console.log(`Placing node ${nodeId} at (${x}, ${y})`);
 
             const childrenIds = state.nodes[nodeId].children;
             if (childrenIds.length === 0) return;
@@ -191,6 +196,8 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
           };
 
           placeNodes(rootNode.id, 0, 0);
+          
+          console.log('calculateLayout - Final node positions:', state.nodes);
         });
       },
     })),

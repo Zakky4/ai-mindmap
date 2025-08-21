@@ -141,11 +141,29 @@ const MindMapCanvas = () => {
     setView({ ...view, zoom: Math.max(0.1, Math.min(newZoom, 5)) });
   };
 
+  // パッシブイベントリスナーの警告を避けるため、useEffectでイベントリスナーを設定
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const wheelHandler = (e: WheelEvent) => {
+      e.preventDefault();
+      const zoomFactor = 1.1;
+      const newZoom = e.deltaY > 0 ? view.zoom / zoomFactor : view.zoom * zoomFactor;
+      setView(prev => ({ ...prev, zoom: Math.max(0.1, Math.min(newZoom, 5)) }));
+    };
+
+    canvas.addEventListener('wheel', wheelHandler, { passive: false });
+    
+    return () => {
+      canvas.removeEventListener('wheel', wheelHandler);
+    };
+  }, [view.zoom]);
+
   return (
     <div 
       ref={canvasRef} 
       className="w-full h-full min-h-[calc(100vh-150px)] relative overflow-hidden cursor-grab active:cursor-grabbing bg-gradient-to-br from-white/20 to-blue-50/20 backdrop-blur-sm rounded-3xl border border-white/30"
-      onWheel={handleWheel}
     >
       {/* キャンバス背景装飾 */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5 rounded-3xl" />
