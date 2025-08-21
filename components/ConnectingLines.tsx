@@ -55,32 +55,6 @@ const ConnectingLines = () => {
             strokeLinecap="round"
           />
         ))}
-        
-        {/* 「Central Idea」と最初の「New Idea」間の特別な線（オレンジ色） */}
-        {nodesArray.length >= 2 && (() => {
-          const rootNode = nodesArray.find(n => !n.parentId);
-          const firstChild = nodesArray.find(n => n.parentId === rootNode?.id);
-          
-          if (rootNode && firstChild) {
-            const x1 = rootNode.x + 5000;
-            const y1 = rootNode.y + 5000;
-            const x2 = firstChild.x + 5000;
-            const y2 = firstChild.y + 5000;
-            
-            return (
-              <line
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                stroke="orange"
-                strokeWidth="6"
-                strokeLinecap="round"
-              />
-            );
-          }
-          return null;
-        })()}
       </g>
     </svg>
   );
