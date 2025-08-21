@@ -5,59 +5,21 @@ import { useMindMapStore } from '@/lib/store';
 import MindMapNode from '@/components/MindMapNode';
 import ColorPicker from '@/components/ColorPicker';
 import ConnectingLines from '@/components/ConnectingLines';
-
-// Icon components
-const BrainCircuitIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 5a3 3 0 1 0-5.993.142"/>
-    <path d="M18 5a3 3 0 1 0-5.993.142"/>
-    <path d="M12 19a3 3 0 1 0-5.993-.142"/>
-    <path d="M18 19a3 3 0 1 0-5.993-.142"/>
-    <path d="M12 12a3 3 0 1 0-5.993.142"/>
-    <path d="M18 12a3 3 0 1 0-5.993.142"/>
-    <path d="M6 12h.01"/>
-    <path d="M18 12h.01"/>
-    <path d="M6 5h.01"/>
-    <path d="M18 5h.01"/>
-    <path d="M6 19h.01"/>
-    <path d="M18 19h.01"/>
-    <path d="M9 12a3 3 0 0 0-3-3"/>
-    <path d="M9 5a3 3 0 0 0-3 3"/>
-    <path d="M9 19a3 3 0 0 0-3-3"/>
-    <path d="M15 12a3 3 0 0 0 3-3"/>
-    <path d="M15 5a3 3 0 0 0 3 3"/>
-    <path d="M15 19a3 3 0 0 0 3-3"/>
-  </svg>
-);
-
-const PlusIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 12h14"/>
-    <path d="M12 5v14"/>
-  </svg>
-);
-
-const TrashIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 6h18"/>
-    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-  </svg>
-);
-
-const PaletteIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10"/>
-        <path d="M12 2a7 7 0 1 0 10 10"/>
-    </svg>
-);
+import { BrainCircuitIcon, PlusIcon, TrashIcon, PaletteIcon, RotateCcwIcon } from './Icons';
 
 const ControlPanel = () => {
-  const { activeNodeId, deleteNode } = useMindMapStore();
+  const { activeNodeId, deleteNode, resetMap } = useMindMapStore();
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
 
   const handleDeleteNode = () => {
     if (activeNodeId) {
       deleteNode(activeNodeId);
+    }
+  };
+
+  const handleResetMap = () => {
+    if (window.confirm("Are you sure you want to reset the mind map? This will delete all nodes except the central one.")) {
+      resetMap();
     }
   };
 
@@ -77,6 +39,13 @@ const ControlPanel = () => {
         className="group p-3 rounded-2xl bg-white/60 hover:bg-white/80 backdrop-blur-xl border border-white/40 hover:border-white/60 transition-all duration-300 hover:scale-110 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
       >
         <TrashIcon className="w-5 h-5 text-gray-700 group-hover:text-red-500 transition-colors duration-300" />
+      </button>
+
+      <button 
+        onClick={handleResetMap}
+        className="group p-3 rounded-2xl bg-white/60 hover:bg-white/80 backdrop-blur-xl border border-white/40 hover:border-white/60 transition-all duration-300 hover:scale-110 shadow-lg hover:shadow-xl"
+      >
+        <RotateCcwIcon className="w-5 h-5 text-gray-700 group-hover:text-blue-500 transition-colors duration-300" />
       </button>
     </div>
   );

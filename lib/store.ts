@@ -154,6 +154,27 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
         });
       },
 
+      resetMap: () => {
+        set((state) => {
+          const rootNode = Object.values(state.nodes).find(
+            (n) => n.parentId === null
+          );
+
+          if (rootNode) {
+            // Reset the children of the root node
+            rootNode.children = [];
+            // Keep only the root node
+            state.nodes = {
+              [rootNode.id]: rootNode,
+            };
+            // Set the active node to the root node
+            state.activeNodeId = rootNode.id;
+          }
+        });
+        // Recalculate layout for the single root node
+        get().calculateLayout();
+      },
+
       calculateLayout: () => {
         set((state) => {
           const rootNode = Object.values(state.nodes).find((n) => n.parentId === null);

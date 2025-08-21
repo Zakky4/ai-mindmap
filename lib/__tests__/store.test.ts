@@ -101,4 +101,34 @@ describe('useMindMapStore node management', () => {
     expect(Object.keys(result.current.nodes).length).toBe(initialNodeCount);
     expect(result.current.nodes[rootId]).toBeDefined();
   });
+
+  it('should reset the map to a single root node', () => {
+    const { result } = renderHook(() => useMindMapStore());
+    
+    const rootId = Object.values(result.current.nodes).find(n => n.parentId === null)!.id;
+
+    // Add a child and a grandchild
+    act(() => {
+      result.current.addNode(rootId);
+    });
+    const childId = Object.values(result.current.nodes).find(n => n.parentId === rootId)!.id;
+    act(() => {
+      result.current.addNode(childId);
+    });
+
+    expect(Object.keys(result.current.nodes).length).toBe(3);
+
+    // Reset the map
+    act(() => {
+      result.current.resetMap();
+    });
+
+    // Check that only the root node remains
+    expect(Object.keys(result.current.nodes).length).toBe(1);
+    const remainingNode = Object.values(result.current.nodes)[0];
+    expect(remainingNode.id).toBe(rootId);
+    expect(remainingNode.parentId).toBeNull();
+    expect(remainingNode.children.length).toBe(0);
+    expect(result.current.activeNodeId).toBe(rootId);
+  });
 });
