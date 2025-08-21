@@ -46,9 +46,9 @@ describe('ConnectingLines', () => {
 
     const line = container.querySelector('line');
     expect(line).toBeInTheDocument();
-    expect(line).toHaveAttribute('x1', '125');
-    expect(line).toHaveAttribute('y1', '36');
-    expect(line).toHaveAttribute('x2', '225');
-    expect(line).toHaveAttribute('y2', '186');
+    expect(line).toHaveAttribute('x1', '5000');
+    expect(line).toHaveAttribute('y1', '5000');
+    expect(line).toHaveAttribute('x2', '5100');
+    expect(line).toHaveAttribute('y2', '5150');
   });
 });

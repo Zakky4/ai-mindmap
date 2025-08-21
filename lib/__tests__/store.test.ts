@@ -42,11 +42,63 @@ describe('useMindMapStore layout', () => {
     expect(child3Id).toBeDefined();
     const pos3 = { x: nodes3[child3Id!].x, y: nodes3[child3Id!].y };
 
-    // Check that positions are not the same
-    expect(pos1.x).not.toBe(pos2.x);
+    // Check that positions are arranged vertically
+    expect(pos1.x).toBe(pos2.x);
+    expect(pos2.x).toBe(pos3.x);
     expect(pos1.y).not.toBe(pos2.y);
-    expect(pos1.x).not.toBe(pos3.x);
-    // Y-coordinates can be the same in a triangular layout, so we check X
-    expect(pos2.x).not.toBe(pos3.x);
+    expect(pos2.y).not.toBe(pos3.y);
+  });
+});
+
+describe('useMindMapStore node management', () => {
+  beforeEach(() => {
+    // Reset the store before each test
+    act(() => {
+      useMindMapStore.setState({ nodes: {}, activeNodeId: null });
+      useMindMapStore.getState().init();
+    });
+  });
+
+  it('should add and delete a child node', () => {
+    const { result } = renderHook(() => useMindMapStore());
+    
+    const rootId = Object.values(result.current.nodes).find(n => n.parentId === null)!.id;
+
+    // Add a child node
+    act(() => {
+      result.current.addNode(rootId);
+    });
+
+    let childNodeId: string | undefined;
+    act(() => {
+      childNodeId = Object.values(result.current.nodes).find(n => n.parentId === rootId)?.id;
+    });
+    
+    expect(childNodeId).toBeDefined();
+    expect(Object.keys(result.current.nodes).length).toBe(2);
+
+    // Delete the child node
+    act(() => {
+      result.current.deleteNode(childNodeId!);
+    });
+
+    expect(Object.keys(result.current.nodes).length).toBe(1);
+    expect(result.current.nodes[childNodeId!]).toBeUndefined();
+  });
+
+  it('should not delete the root node', () => {
+    const { result } = renderHook(() => useMindMapStore());
+    
+    const rootId = Object.values(result.current.nodes).find(n => n.parentId === null)!.id;
+    const initialNodeCount = Object.keys(result.current.nodes).length;
+
+    // Attempt to delete the root node
+    act(() => {
+      result.current.deleteNode(rootId);
+    });
+
+    // Check that the root node was not deleted
+    expect(Object.keys(result.current.nodes).length).toBe(initialNodeCount);
+    expect(result.current.nodes[rootId]).toBeDefined();
   });
 });
