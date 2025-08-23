@@ -51,6 +51,7 @@ const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
   };
 
   const containerClasses = `
+    mind-map-node-container
     relative w-full max-w-sm p-6 rounded-3xl shadow-xl flex items-center justify-center
     ${theme?.class}
     ${isActive ? 'shadow-2xl scale-[1.02] ring-2 ring-offset-2' : 'shadow-xl hover:shadow-2xl'}

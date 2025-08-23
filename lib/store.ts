@@ -4,9 +4,16 @@ import { immer } from 'zustand/middleware/immer';
 import { MindMapNode, ThemeColor } from './types';
 import { nanoid } from 'nanoid';
 
+interface ViewState {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
 interface MindMapState {
   nodes: Record<string, MindMapNode>;
   activeNodeId: string | null;
+  view: ViewState;
 }
 
 interface MindMapActions {
@@ -17,11 +24,18 @@ interface MindMapActions {
   deleteNode: (nodeId: string) => void;
   setActiveNodeId: (nodeId: string | null) => void;
   calculateLayout: () => void;
+  setView: (view: Partial<ViewState>) => void;
+  panView: (dx: number, dy: number) => void;
 }
 
 const initialState: MindMapState = {
   nodes: {},
   activeNodeId: null,
+  view: {
+    x: 0,
+    y: 0,
+    zoom: 1,
+  },
 };
 
 // 安全なlocalStorageアクセス
@@ -170,6 +184,8 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
             // Set the active node to the root node
             state.activeNodeId = rootNode.id;
           }
+          // Reset view
+          state.view = initialState.view;
         });
         // Recalculate layout for the single root node
         get().calculateLayout();
@@ -220,6 +236,19 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
           placeNodes(rootNode.id, 0, 0);
         });
       },
+
+      setView: (viewUpdate) => {
+        set((state) => {
+          state.view = { ...state.view, ...viewUpdate };
+        });
+      },
+
+      panView: (dx, dy) => {
+        set((state) => {
+          state.view.x += dx;
+          state.view.y += dy;
+        });
+      },
     })),
     {
       name: 'mind-map-storage',
@@ -236,3 +265,9 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
     }
   )
 );
+
+
+// 初期化処理をコンポーネント外で呼び出す
+if (typeof window !== 'undefined') {
+  useMindMapStore.getState().init();
+}

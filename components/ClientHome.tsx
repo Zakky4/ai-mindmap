@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useMindMapStore } from '@/lib/store';
 import MindMapNode from '@/components/MindMapNode';
 import ColorPicker from '@/components/ColorPicker';
@@ -94,24 +94,24 @@ const Header = () => {
 };
 
 const MindMapCanvas = () => {
-  const { nodes, activeNodeId, calculateLayout } = useMindMapStore();
+  const {
+    nodes,
+    activeNodeId,
+    calculateLayout,
+    view,
+    setView,
+    panView,
+  } = useMindMapStore();
   const nodesArray = Object.values(nodes);
-  const [view, setView] = useState({ x: 0, y: 0, zoom: 1 });
-  const canvasRef = React.useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const isDraggingRef = useRef(false);
+  const lastPosRef = useRef({ x: 0, y: 0 });
 
-  React.useEffect(() => {
+  useEffect(() => {
     calculateLayout();
   }, [nodesArray.length, calculateLayout]);
 
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const zoomFactor = 1.1;
-    const newZoom = e.deltaY > 0 ? view.zoom / zoomFactor : view.zoom * zoomFactor;
-    setView({ ...view, zoom: Math.max(0.1, Math.min(newZoom, 5)) });
-  };
-
-  // パッシブイベントリスナーの警告を避けるため、useEffectでイベントリスナーを設定
-  React.useEffect(() => {
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -119,7 +119,7 @@ const MindMapCanvas = () => {
       e.preventDefault();
       const zoomFactor = 1.1;
       const newZoom = e.deltaY > 0 ? view.zoom / zoomFactor : view.zoom * zoomFactor;
-      setView(prev => ({ ...prev, zoom: Math.max(0.1, Math.min(newZoom, 5)) }));
+      setView({ zoom: Math.max(0.1, Math.min(newZoom, 5)) });
     };
 
     canvas.addEventListener('wheel', wheelHandler, { passive: false });
@@ -127,12 +127,51 @@ const MindMapCanvas = () => {
     return () => {
       canvas.removeEventListener('wheel', wheelHandler);
     };
-  }, [view.zoom]);
+  }, [view.zoom, setView]);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!(e.target as HTMLElement).closest('.mind-map-node-container')) {
+      e.preventDefault();
+      isDraggingRef.current = true;
+      lastPosRef.current = { x: e.clientX, y: e.clientY };
+      if (canvasRef.current) {
+        canvasRef.current.style.cursor = 'grabbing';
+      }
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isDraggingRef.current) {
+      e.preventDefault();
+      const dx = e.clientX - lastPosRef.current.x;
+      const dy = e.clientY - lastPosRef.current.y;
+      panView(dx, dy);
+      lastPosRef.current = { x: e.clientX, y: e.clientY };
+    }
+  };
+
+  const handleMouseUp = () => {
+    isDraggingRef.current = false;
+    if (canvasRef.current) {
+      canvasRef.current.style.cursor = 'grab';
+    }
+  };
+
+  const handleMouseLeave = () => {
+    isDraggingRef.current = false;
+    if (canvasRef.current) {
+      canvasRef.current.style.cursor = 'grab';
+    }
+  };
 
   return (
     <div 
       ref={canvasRef} 
-      className="w-full h-full min-h-[calc(100vh-150px)] relative overflow-hidden cursor-grab active:cursor-grabbing bg-gradient-to-br from-white/20 to-blue-50/20 backdrop-blur-sm rounded-3xl border border-white/30"
+      className="w-full h-full min-h-[calc(100vh-150px)] relative overflow-hidden cursor-grab bg-gradient-to-br from-white/20 to-blue-50/20 backdrop-blur-sm rounded-3xl border border-white/30"
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseLeave}
     >
       {/* キャンバス背景装飾 */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5 rounded-3xl" />
@@ -144,7 +183,8 @@ const MindMapCanvas = () => {
           height: '10000px',
           marginLeft: '-5000px',
           marginTop: '-5000px',
-          transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` 
+          transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
+          pointerEvents: isDraggingRef.current ? 'none' : 'auto',
         }}
       >
         <ConnectingLines />
