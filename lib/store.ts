@@ -14,11 +14,17 @@ interface MindMapState {
   nodes: Record<string, MindMapNode>;
   activeNodeId: string | null;
   view: ViewState;
+  isGeneratingIdeas: boolean;
+  generatingIdeasNodeId: string | null;
 }
 
 interface MindMapActions {
   init: () => void;
   addNode: (parentId: string) => void;
+  addAINodes: (
+    parentId: string,
+    ideas: { content: string; isAIGenerated: boolean }[]
+  ) => void;
   updateNodeContent: (nodeId: string, content: string) => void;
   updateNodeColor: (nodeId: string, color: ThemeColor) => void;
   deleteNode: (nodeId: string) => void;
@@ -26,6 +32,8 @@ interface MindMapActions {
   calculateLayout: () => void;
   setView: (view: Partial<ViewState>) => void;
   panView: (dx: number, dy: number) => void;
+  startGeneratingIdeas: (nodeId: string) => void;
+  failGeneratingIdeas: () => void;
 }
 
 const initialState: MindMapState = {
@@ -36,6 +44,8 @@ const initialState: MindMapState = {
     y: 0,
     zoom: 1,
   },
+  isGeneratingIdeas: false,
+  generatingIdeasNodeId: null,
 };
 
 // 安全なlocalStorageアクセス
@@ -248,6 +258,54 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
           state.view.x += dx;
           state.view.y += dy;
         });
+      },
+
+      startGeneratingIdeas: (nodeId) => {
+        set((state) => {
+          state.isGeneratingIdeas = true;
+          state.generatingIdeasNodeId = nodeId;
+        });
+      },
+
+      failGeneratingIdeas: () => {
+        set((state) => {
+          state.isGeneratingIdeas = false;
+          state.generatingIdeasNodeId = null;
+        });
+      },
+
+      addAINodes: (parentId, ideas) => {
+        const parentNode = get().nodes[parentId];
+        if (!parentNode) {
+          console.error('Parent node not found for AI nodes');
+          set((state) => {
+            state.isGeneratingIdeas = false;
+            state.generatingIdeasNodeId = null;
+          });
+          return;
+        }
+
+        const newNodes: MindMapNode[] = ideas.map((idea) => ({
+          id: nanoid(),
+          parentId,
+          content: idea.content,
+          color: parentNode.color,
+          children: [],
+          x: parentNode.x + 200, // Initial position
+          y: parentNode.y,      // Initial position
+          isAIGenerated: true,
+        }));
+
+        set((state) => {
+          newNodes.forEach((newNode) => {
+            state.nodes[newNode.id] = newNode;
+            state.nodes[parentId].children.push(newNode.id);
+          });
+          state.isGeneratingIdeas = false;
+          state.generatingIdeasNodeId = null;
+        });
+
+        get().calculateLayout();
       },
     })),
     {

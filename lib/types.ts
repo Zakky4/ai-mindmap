@@ -57,6 +57,7 @@ export interface MindMapNode {
   content: string;
   color: ThemeColor;
   children: string[];
+  isAIGenerated?: boolean;
   // For layout purposes
   x: number;
   y: number;

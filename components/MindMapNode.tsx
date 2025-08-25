@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MindMapNode as MindMapNodeData, THEME_COLORS } from '@/lib/types';
 import { useMindMapStore } from '@/lib/store';
+import { Sparkles, Loader2 } from 'lucide-react';
 
 interface MindMapNodeProps {
   node: MindMapNodeData;
@@ -8,7 +9,16 @@ interface MindMapNodeProps {
 }
 
 const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
-  const { updateNodeContent, setActiveNodeId } = useMindMapStore();
+  const {
+    nodes,
+    updateNodeContent,
+    setActiveNodeId,
+    isGeneratingIdeas,
+    generatingIdeasNodeId,
+    startGeneratingIdeas,
+    failGeneratingIdeas,
+    addAINodes,
+  } = useMindMapStore();
   const [isEditing, setIsEditing] = useState(false);
   const [content, setContent] = useState(node.content);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -50,6 +60,32 @@ const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
     setActiveNodeId(node.id);
   };
 
+  const handleGenerateIdeas = async (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent node selection
+    if (isGeneratingIdeas) return;
+
+    startGeneratingIdeas(node.id);
+
+    try {
+      const response = await fetch('/api/generate-ideas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nodes: Object.values(nodes), targetNodeId: node.id }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`API error: ${response.statusText}`);
+      }
+
+      const ideas = await response.json();
+      addAINodes(node.id, ideas);
+    } catch (error) {
+      console.error('Failed to generate AI ideas:', error);
+      failGeneratingIdeas();
+      // Here you might want to show a toast notification to the user
+    }
+  };
+
   const containerClasses = `
     mind-map-node-container
     relative w-full max-w-sm p-6 rounded-3xl shadow-xl flex items-center justify-center
@@ -73,6 +109,8 @@ const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
     zIndex: 2, // 線の上にノードを描画
   };
 
+  const isCurrentlyGenerating = isGeneratingIdeas && generatingIdeasNodeId === node.id;
+
   return (
     <div
       className={containerClasses}
@@ -92,6 +130,25 @@ const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
       ) : (
         <p className="text-gray-800 font-medium">{node.content}</p>
       )}
+
+      {node.isAIGenerated && (
+        <div className="absolute top-2 right-2 text-yellow-500">
+          <Sparkles size={16} />
+        </div>
+      )}
+
+      <button
+        onClick={handleGenerateIdeas}
+        disabled={isGeneratingIdeas}
+        className="absolute bottom-2 right-2 p-1.5 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+        aria-label="Generate AI ideas"
+      >
+        {isCurrentlyGenerating ? (
+          <Loader2 size={16} className="animate-spin text-gray-700" />
+        ) : (
+          <Sparkles size={16} className="text-gray-700" />
+        )}
+      </button>
     </div>
   );
 };
