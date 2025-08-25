@@ -94,6 +94,7 @@ const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
     cursor-pointer hover:scale-[1.01]
     transition-all duration-300 ease-out
     backdrop-blur-sm border border-white/40 hover:border-white/60
+    ${node.isAIGenerated ? 'ring-1 ring-indigo-200/60 hover:ring-indigo-300/80' : ''}
   `;
 
   const containerStyle: React.CSSProperties = {
@@ -128,12 +129,22 @@ const MindMapNode: React.FC<MindMapNodeProps> = ({ node, isActive }) => {
           className="w-full h-full bg-transparent border-none focus:ring-0 resize-none text-gray-800 font-medium p-0 m-0"
         />
       ) : (
-        <p className="text-gray-800 font-medium">{node.content}</p>
+        <div className="w-full text-center">
+          <p className={`font-medium ${node.isAIGenerated ? 'text-indigo-800' : 'text-gray-800'}`}>
+            {node.content}
+          </p>
+          {node.isAIGenerated && (
+            <div className="mt-1 text-xs text-indigo-600 font-medium">
+              AI生成アイデア
+            </div>
+          )}
+        </div>
       )}
 
       {node.isAIGenerated && (
-        <div className="absolute top-2 right-2 text-yellow-500">
-          <Sparkles size={16} />
+        <div className="absolute top-2 right-2 flex items-center gap-1 bg-indigo-100/80 backdrop-blur-sm px-2 py-1 rounded-full border border-indigo-200/60">
+          <Sparkles size={14} className="text-indigo-600" />
+          <span className="text-xs font-medium text-indigo-700">AI</span>
         </div>
       )}
 

@@ -289,7 +289,7 @@ export const useMindMapStore = create<MindMapState & MindMapActions>()(
           id: nanoid(),
           parentId,
           content: idea.content,
-          color: parentNode.color,
+          color: 'ai-generated', // AI生成ノード専用色
           children: [],
           x: parentNode.x + 200, // Initial position
           y: parentNode.y,      // Initial position

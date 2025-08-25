@@ -47,6 +47,12 @@ export const THEME_COLORS = [
     value: 'mint',
     accent: '#0D9488'
   },
+  {
+    name: 'AI生成',
+    class: 'bg-gradient-to-br from-indigo-50 to-purple-100 border-indigo-200/40',
+    value: 'ai-generated',
+    accent: '#6366F1'
+  },
 ] as const;
 
 export type ThemeColor = typeof THEME_COLORS[number]['value'];
