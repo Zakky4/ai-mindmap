@@ -5,9 +5,11 @@ import { useMindMapStore } from '@/lib/store';
 import MindMapNode from '@/components/MindMapNode';
 import ColorPicker from '@/components/ColorPicker';
 import ConnectingLines from '@/components/ConnectingLines';
+import { HowToUse } from '@/components/HowToUse';
 import { BrainCircuitIcon, PlusIcon, TrashIcon, PaletteIcon, RotateCcwIcon } from './Icons';
+import { HelpCircle } from 'lucide-react';
 
-const ControlPanel = () => {
+const ControlPanel = ({ onHowToUseToggle }: { onHowToUseToggle: () => void }) => {
   const { activeNodeId, deleteNode, resetMap } = useMindMapStore();
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
 
@@ -47,11 +49,18 @@ const ControlPanel = () => {
       >
         <RotateCcwIcon className="w-5 h-5 text-gray-700 group-hover:text-blue-500 transition-colors duration-300" />
       </button>
+
+      <button 
+        onClick={onHowToUseToggle}
+        className="group p-3 rounded-2xl bg-white/60 hover:bg-white/80 backdrop-blur-xl border border-white/40 hover:border-white/60 transition-all duration-300 hover:scale-110 shadow-lg hover:shadow-xl"
+      >
+        <HelpCircle className="w-5 h-5 text-gray-700 group-hover:text-green-500 transition-colors duration-300" />
+      </button>
     </div>
   );
 };
 
-const Header = () => {
+const Header = ({ onHowToUseToggle }: { onHowToUseToggle: () => void }) => {
   const { addNode, activeNodeId } = useMindMapStore();
 
   const handleAddNode = () => {
@@ -78,7 +87,7 @@ const Header = () => {
         
         {/* アクションボタン */}
         <div className="flex items-center gap-4">
-          <ControlPanel />
+          <ControlPanel onHowToUseToggle={onHowToUseToggle} />
           <button 
             onClick={handleAddNode}
             disabled={!activeNodeId}
@@ -263,6 +272,7 @@ const WelcomeScreen = () => (
 const ClientHome = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [isHowToUseOpen, setIsHowToUseOpen] = useState(true);
 
   useEffect(() => {
     // クライアントサイドでのみ実行
@@ -272,6 +282,8 @@ const ClientHome = () => {
 
   // クライアントサイドでのみアニメーションを有効化
   const shouldAnimate = isClient && isMounted;
+
+  const toggleHowToUse = () => setIsHowToUseOpen(!isHowToUseOpen);
 
   return (
     <>
@@ -302,9 +314,10 @@ const ClientHome = () => {
         </>
       )}
 
-      <Header />
+      <Header onHowToUseToggle={toggleHowToUse} />
       <main className="pt-24 px-6 relative z-10">
         {isMounted ? <MindMapCanvas /> : <WelcomeScreen />}
+        {isHowToUseOpen && <HowToUse onClose={toggleHowToUse} />}
       </main>
     </>
   );
