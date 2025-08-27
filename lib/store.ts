@@ -29,6 +29,7 @@ interface MindMapActions {
   updateNodeColor: (nodeId: string, color: ThemeColor) => void;
   deleteNode: (nodeId: string) => void;
   setActiveNodeId: (nodeId: string | null) => void;
+  resetMap: () => void;
   calculateLayout: () => void;
   setView: (view: Partial<ViewState>) => void;
   panView: (dx: number, dy: number) => void;
