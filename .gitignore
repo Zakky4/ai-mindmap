@@ -43,3 +43,7 @@ next-env.d.ts
 # Mac
 .DS_Store
 ._*
+
+# GEMINI
+GEMINI.md
+FEEDBACK.md
